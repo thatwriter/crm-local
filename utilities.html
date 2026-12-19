@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Utilidades - CRM Local</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <div id="app-header"></div>
+
+  <div class="utilities-container">
+    <h1>Utilidades</h1>
+    <p class="subtitle">Herramientas prácticas para el día a día</p>
+
+    <!-- Índice de utilidades -->
+    <div class="utilities-index">
+      <div class="utility-card active" data-utility="split-expenses">
+        <h3>💰 División de Gastos</h3>
+        <p>Calcula quién debe cuánto después de un gasto compartido</p>
+      </div>
+    </div>
+
+    <!-- Herramienta: División de Gastos -->
+    <div class="utility-content" id="split-expenses">
+      <h2>División de Gastos</h2>
+      
+      <div class="form-section">
+        <label>Número de personas:</label>
+        <input type="number" id="numPeople" min="2" value="2" placeholder="Cantidad">
+        <button id="generatePeople">Generar</button>
+      </div>
+
+      <div id="peopleList" class="people-list"></div>
+
+      <div class="summary-section" id="summarySection" style="display: none;">
+        <h3>Resumen</h3>
+        <div id="totalSummary"></div>
+        <div id="balanceList"></div>
+        
+        <h3>Transacciones necesarias</h3>
+        <div id="transactionsList"></div>
+      </div>
+
+      <button id="calculateBtn" class="btn-primary" style="display: none;">Calcular</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script src="utilities.js"></script>
+</body>
+</html>
