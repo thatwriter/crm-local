@@ -1,19 +1,21 @@
 const CACHE_NAME = 'crm-local-v1';
 const urlsToCache = [
-  '/',
-  '/index.html',
-  '/login.html',
-  '/register.html',
-  '/dashboard.html',
-  '/utilities.html',
-  '/styles.css',
-  '/config.js',
-  '/app.js',
-  '/utilities.js',
-  '/manifest.json',
-  '/icon-192.png',
-  '/icon-512.png'
+  './',
+  './index.html',
+  './login.html',
+  './register.html',
+  './dashboard.html',
+  './utilities.html',
+  './styles.css',
+  './config.js',
+  './app.js',
+  './utilities.js',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
 ];
+
+// ... (el resto del código de install, activate y fetch se mantiene igual) ...
 
 // Instalación: cachear recursos
 self.addEventListener('install', (event) => {

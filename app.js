@@ -272,14 +272,13 @@ if ('serviceWorker' in navigator) {
 
 // --- INYECCIÓN AUTOMÁTICA DE META TAGS PWA ---
 function injectPWAMetaTags() {
-  // Verificar si ya existen para no duplicar
   if (document.querySelector('link[rel="manifest"]')) return;
   
   const head = document.head;
   
-  // Meta tags
   const metaTags = [
     { name: 'theme-color', content: '#2563eb' },
+    { name: 'mobile-web-app-capable', content: 'yes' }, // Corregido: reemplaza al deprecated
     { name: 'apple-mobile-web-app-capable', content: 'yes' },
     { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
     { name: 'apple-mobile-web-app-title', content: 'CRM Local' }
@@ -292,17 +291,34 @@ function injectPWAMetaTags() {
     head.appendChild(tag);
   });
   
-  // Link al manifest
+  // Usar rutas relativas (./) para que funcione en localhost y GitHub Pages
   const manifestLink = document.createElement('link');
   manifestLink.rel = 'manifest';
-  manifestLink.href = '/manifest.json';
+  manifestLink.href = './manifest.json'; 
   head.appendChild(manifestLink);
   
-  // Apple touch icon
   const appleIcon = document.createElement('link');
   appleIcon.rel = 'apple-touch-icon';
-  appleIcon.href = '/icon-192.png';
+  appleIcon.href = './icon-192.png';
   head.appendChild(appleIcon);
+}
+
+// Llamar inmediatamente
+injectPWAMetaTags();
+
+// ... (aquí va el resto de tu código: beforeinstallprompt, etc.) ...
+
+// Registrar Service Worker con ruta relativa
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', async () => {
+    try {
+      // './sw.js' busca el archivo en la misma carpeta que el HTML actual
+      const registration = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+      console.log('✓ Service Worker registrado:', registration.scope);
+    } catch (error) {
+      console.error('✗ Error registrando Service Worker:', error);
+    }
+  });
 }
 
 // Llamar inmediatamente al cargar
