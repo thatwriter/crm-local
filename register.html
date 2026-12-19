@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<link rel="icon" href="data:,">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="auth-container">
+    <h2>Registro</h2>
+    <form id="registerForm">
+      <input type="text" id="fullName" placeholder="Nombre completo" required>
+      <input type="email" id="email" placeholder="Email" required>
+      <input type="password" id="password" placeholder="Contraseña (mín. 6 caracteres)" required>
+      <button type="submit">Registrarse</button>
+    </form>
+    <a href="login.html">¿Ya tienes cuenta? Inicia sesión</a>
+    <p id="message"></p>
+  </div>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
