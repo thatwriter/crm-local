@@ -347,7 +347,6 @@ async function renderHeader() {
       <a href="index.html" class="logo">CRM Local</a>
       <button class="mobile-menu-btn" aria-label="Abrir menú">☰</button>
       <nav class="nav-menu">
-        <a href="index.html" class="nav-link">Inicio</a>
         ${authLinks}
       </nav>
     </header>
