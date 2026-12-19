@@ -1,4 +1,3 @@
-// Autenticación
 document.addEventListener('DOMContentLoaded', async () => {
   const currentPath = window.location.pathname;
   
@@ -12,7 +11,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 });
 
-// LOGIN
+// --- LOGIN ---
 function setupLogin() {
   const form = document.getElementById('loginForm');
   const message = document.getElementById('message');
@@ -22,17 +21,14 @@ function setupLogin() {
     const email = document.getElementById('email').value;
     const password = document.getElementById('password').value;
     
-    // Demo: admin/admin
+    // Demo local (opcional, bypassa Supabase)
     if (email === 'admin@local.com' && password === 'admin') {
       localStorage.setItem('demo_user', 'admin');
       window.location.href = 'dashboard.html';
       return;
     }
     
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password
-    });
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
     
     if (error) {
       message.textContent = 'Error: ' + error.message;
@@ -45,15 +41,15 @@ function setupLogin() {
   document.getElementById('forgotPassword').addEventListener('click', async () => {
     const email = prompt('Ingresa tu email para recuperar contraseña:');
     if (email) {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin + '/reset-password.html'
+      const { error } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + '/dashboard.html'
       });
-      alert(error ? 'Error: ' + error.message : 'Revisa tu email para recuperar contraseña');
+      alert(error ? 'Error: ' + error.message : 'Revisa tu email para recuperar la contraseña');
     }
   });
 }
 
-// REGISTRO
+// --- REGISTRO ---
 function setupRegister() {
   const form = document.getElementById('registerForm');
   const message = document.getElementById('message');
@@ -64,36 +60,32 @@ function setupRegister() {
     const email = document.getElementById('email').value;
     const password = document.getElementById('password').value;
     
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password
-    });
+    const { data, error } = await sb.auth.signUp({ email, password });
     
     if (error) {
       message.textContent = 'Error: ' + error.message;
       message.style.color = 'red';
     } else {
-      // Crear perfil en user_profiles
       if (data.user) {
-        await supabase.from('user_profiles').insert({
+        await sb.from('user_profiles').insert({
           id: data.user.id,
           full_name: fullName,
           role: 'user'
         });
       }
-      message.textContent = 'Registro exitoso. Revisa tu email para confirmar.';
+      message.textContent = 'Registro exitoso. Revisa tu email.';
       message.style.color = 'green';
       setTimeout(() => window.location.href = 'login.html', 3000);
     }
   });
 }
 
-// DASHBOARD
+// --- DASHBOARD ---
 async function checkAuth() {
   const demoUser = localStorage.getItem('demo_user');
   if (demoUser) return;
   
-  const { data: { session } } = await supabase.auth.getSession();
+  const { data: { session } } = await sb.auth.getSession();
   if (!session) {
     window.location.href = 'login.html';
   }
@@ -105,24 +97,21 @@ function setupDashboard() {
   
   document.getElementById('logout').addEventListener('click', async () => {
     localStorage.removeItem('demo_user');
-    await supabase.auth.signOut();
+    await sb.auth.signOut();
     window.location.href = 'login.html';
   });
   
   document.getElementById('addWindow').addEventListener('click', addTimeWindow);
-  
   document.getElementById('syncConfigForm').addEventListener('submit', (e) => {
     e.preventDefault();
     saveSyncConfig();
   });
-  
   document.getElementById('manualSync').addEventListener('click', manualSync);
 }
 
-// CONFIGURACIÓN DE SINCRONIZACIÓN
+// --- CONFIGURACIÓN ---
 function loadSyncConfig() {
   const config = JSON.parse(localStorage.getItem('syncConfig') || '{}');
-  
   document.getElementById('syncEnabled').checked = config.enabled !== false;
   
   const container = document.getElementById('windowsContainer');
@@ -149,7 +138,6 @@ function addTimeWindow(data = {}) {
     </label>
     <button type="button" class="remove-window">Eliminar</button>
   `;
-  
   row.querySelector('.remove-window').addEventListener('click', () => row.remove());
   container.appendChild(row);
 }
@@ -164,17 +152,16 @@ function saveSyncConfig() {
   const config = {
     enabled: document.getElementById('syncEnabled').checked,
     windows,
-    lastSyncDate: null // Para controlar una sincronización por día
+    lastSyncDate: null
   };
   
   localStorage.setItem('syncConfig', JSON.stringify(config));
   alert('Configuración guardada');
 }
 
-// ESTADO DEL SERVIDOR
+// --- ESTADO DEL SERVIDOR (Vía RPC) ---
 async function checkServerStatus() {
-  const { data, error } = await supabase.rpc('get_server_status');
-  
+  const { data, error } = await sb.rpc('get_server_status');
   const statusDiv = document.getElementById('serverStatus');
   
   if (error || !data || data.length === 0) {
@@ -191,7 +178,7 @@ async function checkServerStatus() {
   statusDiv.style.color = isOnline ? 'green' : 'red';
 }
 
-// SINCRONIZACIÓN MANUAL
+// --- SINCRONIZACIÓN MANUAL ---
 async function manualSync() {
   const config = JSON.parse(localStorage.getItem('syncConfig') || '{}');
   const lastSync = config.lastSyncDate ? new Date(config.lastSyncDate) : null;
@@ -202,11 +189,7 @@ async function manualSync() {
     return;
   }
   
-  // Verificar servidor
-  const { data: servers } = await supabase
-    .from('server_registry')
-    .select('*')
-    .limit(1);
+  const { data: servers } = await sb.rpc('get_server_status');
   
   if (!servers || servers.length === 0) {
     alert('No hay servidor configurado');
@@ -217,16 +200,13 @@ async function manualSync() {
   const heartbeatAge = (new Date() - new Date(server.last_heartbeat)) / 1000 / 60;
   
   if (!server.status_online || heartbeatAge > 20) {
-    alert('Servidor fuera de línea');
+    alert('Servidor fuera de línea (última conexión hace más de 20 min)');
     return;
   }
   
-  // Simular envío de datos
-  alert('Sincronizando datos con ' + server.tunnel_url);
+  alert('Sincronizando datos con: ' + server.tunnel_url);
   
-  // Actualizar última sincronización
   config.lastSyncDate = new Date().toISOString();
   localStorage.setItem('syncConfig', JSON.stringify(config));
-  
   document.getElementById('pendingData').textContent = 'Datos pendientes: 0';
 }
