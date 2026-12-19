@@ -257,13 +257,10 @@ async function installApp() {
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     try {
-      const registration = await navigator.serviceWorker.register('/sw.js', {
-        scope: '/'
+      const registration = await navigator.serviceWorker.register(basePath + 'sw.js', { 
+        scope: basePath 
       });
       console.log('✓ Service Worker registrado:', registration.scope);
-      
-      // Forzar actualización
-      registration.update();
     } catch (error) {
       console.error('✗ Error registrando Service Worker:', error);
     }
@@ -315,24 +312,10 @@ injectPWAMetaTags();
 
 // ... (aquí va el resto de tu código: beforeinstallprompt, etc.) ...
 
-// Registrar Service Worker con ruta base dinámica
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', async () => {
-    try {
-      const registration = await navigator.serviceWorker.register(basePath + 'sw.js', { 
-        scope: basePath 
-      });
-      console.log('✓ Service Worker registrado:', registration.scope);
-    } catch (error) {
-      console.error('✗ Error registrando Service Worker:', error);
-    }
-  });
-}
 
 // Llamar inmediatamente al cargar
 injectPWAMetaTags();
 
-// --- RENDERIZADO DEL HEADER ---
 async function renderHeader() {
   const headerContainer = document.getElementById('app-header');
   if (!headerContainer) return;
@@ -345,26 +328,31 @@ async function renderHeader() {
     if (session) isLoggedIn = true;
   }
 
+  // Botón de instalación: visible para TODOS (logueados o no)
+  const installBtnHTML = `
+    <button id="installBtn" class="nav-btn install-btn" style="display: none;">📥 Instalar</button>
+  `;
+
   const authLinks = isLoggedIn 
-    ? `<a href="utilities.html" class="nav-link">Utilidades</a>
-       <a href="dashboard.html" class="nav-link">Dashboard</a>
-       <button id="installBtn" class="nav-btn install-btn" style="display: none;">📥 Instalar App</button>
+    ? `<a href="dashboard.html" class="nav-link">Dashboard</a>
+       <a href="utilities.html" class="nav-link">Utilidades</a>
+       ${installBtnHTML}
        <button id="headerLogout" class="nav-btn">Cerrar Sesión</button>`
-    : `<a href="utilities.html" class="nav-link">Utilidades</a>
-       <a href="login.html" class="nav-link">Iniciar Sesión</a>
-       <a href="register.html" class="nav-link">Registrarse</a>`;
+    : `<a href="login.html" class="nav-link">Iniciar Sesión</a>
+       <a href="register.html" class="nav-link">Registrarse</a>
+       ${installBtnHTML}`;
 
   headerContainer.innerHTML = `
     <header class="main-header">
       <a href="index.html" class="logo">CRM Local</a>
       <button class="mobile-menu-btn" aria-label="Abrir menú">☰</button>
       <nav class="nav-menu">
+        <a href="index.html" class="nav-link">Inicio</a>
         ${authLinks}
       </nav>
     </header>
   `;
 
-  // Lógica del menú móvil
   const menuBtn = document.querySelector('.mobile-menu-btn');
   const navMenu = document.querySelector('.nav-menu');
   
@@ -373,14 +361,12 @@ async function renderHeader() {
     menuBtn.textContent = navMenu.classList.contains('active') ? '✕' : '☰';
   });
 
-  // Lógica de instalación
   const installBtn = document.getElementById('installBtn');
   if (installBtn) {
     installBtn.addEventListener('click', installApp);
     updateInstallButton();
   }
 
-  // Lógica de cierre de sesión
   if (isLoggedIn) {
     document.getElementById('headerLogout').addEventListener('click', async () => {
       localStorage.removeItem('demo_user');
