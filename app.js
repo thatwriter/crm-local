@@ -270,6 +270,13 @@ if ('serviceWorker' in navigator) {
   });
 }
 
+// --- RUTA BASE DINÁMICA PARA GITHUB PAGES ---
+// Detecta automáticamente si estás en "https://thatwriter.github.io/" o "https://thatwriter.github.io/nombre-repo/"
+const basePath = (() => {
+  const path = window.location.pathname;
+  return path.endsWith('/') ? path : path.substring(0, path.lastIndexOf('/') + 1);
+})();
+
 // --- INYECCIÓN AUTOMÁTICA DE META TAGS PWA ---
 function injectPWAMetaTags() {
   if (document.querySelector('link[rel="manifest"]')) return;
@@ -278,7 +285,7 @@ function injectPWAMetaTags() {
   
   const metaTags = [
     { name: 'theme-color', content: '#2563eb' },
-    { name: 'mobile-web-app-capable', content: 'yes' }, // Corregido: reemplaza al deprecated
+    { name: 'mobile-web-app-capable', content: 'yes' }, // Reemplaza al deprecated
     { name: 'apple-mobile-web-app-capable', content: 'yes' },
     { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
     { name: 'apple-mobile-web-app-title', content: 'CRM Local' }
@@ -291,15 +298,15 @@ function injectPWAMetaTags() {
     head.appendChild(tag);
   });
   
-  // Usar rutas relativas (./) para que funcione en localhost y GitHub Pages
+  // Usar la ruta base dinámica
   const manifestLink = document.createElement('link');
   manifestLink.rel = 'manifest';
-  manifestLink.href = './manifest.json'; 
+  manifestLink.href = basePath + 'manifest.json'; 
   head.appendChild(manifestLink);
   
   const appleIcon = document.createElement('link');
   appleIcon.rel = 'apple-touch-icon';
-  appleIcon.href = './icon-192.png';
+  appleIcon.href = basePath + 'icon-192.png';
   head.appendChild(appleIcon);
 }
 
@@ -308,12 +315,13 @@ injectPWAMetaTags();
 
 // ... (aquí va el resto de tu código: beforeinstallprompt, etc.) ...
 
-// Registrar Service Worker con ruta relativa
+// Registrar Service Worker con ruta base dinámica
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     try {
-      // './sw.js' busca el archivo en la misma carpeta que el HTML actual
-      const registration = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+      const registration = await navigator.serviceWorker.register(basePath + 'sw.js', { 
+        scope: basePath 
+      });
       console.log('✓ Service Worker registrado:', registration.scope);
     } catch (error) {
       console.error('✗ Error registrando Service Worker:', error);
