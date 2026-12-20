@@ -283,7 +283,6 @@ function injectPWAMetaTags() {
   const metaTags = [
     { name: 'theme-color', content: '#2563eb' },
     { name: 'mobile-web-app-capable', content: 'yes' }, // Reemplaza al deprecated
-    { name: 'apple-mobile-web-app-capable', content: 'yes' },
     { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
     { name: 'apple-mobile-web-app-title', content: 'CRM Local' }
   ];
