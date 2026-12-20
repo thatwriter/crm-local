@@ -65,7 +65,7 @@ self.addEventListener('fetch', (event) => {
       })
       .catch(() => {
         // Si falla todo, devolver página offline (opcional)
-        return caches.match('/index.html');
+        return caches.match('./index.html');
       })
   );
 });
