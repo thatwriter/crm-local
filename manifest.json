@@ -2,21 +2,21 @@
   "name": "CRM Local - Inventario Offline",
   "short_name": "CRM Local",
   "description": "Sistema de inventario con sincronización inteligente",
-  "start_url": "./index.html",
-  "scope": "./",
+  "start_url": "/crm-local/",
+  "scope": "/crm-local/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#2563eb",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "/crm-local/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "./icon-512.png",
+      "src": "/crm-local/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

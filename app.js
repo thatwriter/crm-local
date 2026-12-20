@@ -253,12 +253,12 @@ async function installApp() {
   deferredPrompt = null;
 }
 
-// Registrar Service Worker
+// Registrar Service Worker con ruta absoluta del repo
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     try {
-      const registration = await navigator.serviceWorker.register(basePath + 'sw.js', { 
-        scope: basePath 
+      const registration = await navigator.serviceWorker.register('/crm-local/sw.js', { 
+        scope: '/crm-local/' 
       });
       console.log('✓ Service Worker registrado:', registration.scope);
     } catch (error) {
